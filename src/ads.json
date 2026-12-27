@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "action": {"type": "block"},
+    "condition": {
+      "initiatorDomains": ["soundcloud.com"],
+      "excludedInitiatorDomains": ["artists.soundcloud.com", "help.soundcloud.com", "developers.soundcloud.com", "advertising.soundcloud.com"],
+      "regexFilter": "^https?://([a-z0-9-]+\\.)*soundcloud\\.com/(v[0-9]+/)?(audio-ads?|ads|promoted|promoted-tracks)([/?]|$)",
+      "resourceTypes": ["xmlhttprequest", "media"]
+    }
+  },
+  {
+    "id": 2,
+    "action": {"type": "block"},
+    "condition": {
+      "initiatorDomains": ["soundcloud.com"],
+      "excludedInitiatorDomains": ["artists.soundcloud.com", "help.soundcloud.com", "developers.soundcloud.com", "advertising.soundcloud.com"],
+      "requestDomains": [
+        "promoted.soundcloud.com", "ads.soundcloud.com", "adserver.soundcloud.com",
+        "adswizz.com", "doubleclick.net", "googlesyndication.com", "googletagservices.com",
+        "googleadservices.com", "imasdk.googleapis.com"
+      ],
+      "resourceTypes": ["script", "sub_frame", "xmlhttprequest", "image", "media", "ping", "other"]
+    }
+  }
+]

@@ -1,0 +1,11 @@
+.build/
+SoundCloud Axis/
+SoundCloud Axis*.zip
+Axis Extension/
+tests/results/
+node_modules/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

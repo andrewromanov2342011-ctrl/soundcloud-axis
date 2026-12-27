@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>SoundCloud Axis</title>
+  <link rel="icon" href="axis.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="axis.js"></script>
+  <script defer src="sky.js"></script>
+  <script defer src="snow.js"></script>
+  <script defer src="common.js"></script>
+  <script defer src="sampling.js"></script>
+  <script defer src="wallpaper.js"></script>
+  <script defer src="banner-media.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="theme-file.js"></script>
+  <script defer src="theme-transfer.js"></script>
+  <script defer src="ui.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <h1><i data-icon="brand"></i>SoundCloud Axis</h1>
+      <details>
+        <summary>SoundCloud <i data-icon="right"></i></summary>
+        <div class="routes">
+          <button data-route="home">Главная</button>
+          <button data-route="feed">Лента</button>
+          <button data-route="likes">Лайки</button>
+          <button data-route="library">Библиотека</button>
+          <button data-route="history">История</button>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav aria-label="Настройки">
+      <button data-tab="themes" aria-current="page">Оформление</button>
+      <button data-tab="colors">Цвета</button>
+      <button data-tab="profiles">Профили</button>
+      <button data-tab="layout">Интерфейс</button>
+      <button data-tab="keys">Клавиши</button>
+    </nav>
+    <div id="paused" hidden>Оформление Axis отключено<button id="resumeStyle">Включить</button></div>
+    <section id="themes" aria-label="Оформление">
+      <div class="heading themeHeading">
+        <h2>Тема</h2><span id="themeName" aria-live="polite"></span>
+        <div class="themeActions">
+          <input type="file" id="themeFile" accept=".json,application/json" hidden>
+          <button type="button" id="importTheme" title="Открыть файл темы Axis"><i data-icon="upload"></i>Импорт</button>
+          <button type="button" id="exportTheme" title="Скачать тему Axis"><i data-icon="download"></i>Экспорт</button>
+        </div>
+      </div>
+      <div id="transferStatus" hidden><span role="status"></span><button type="button" id="undoTheme" hidden>Отменить</button></div>
+      <div id="cards" role="group" aria-label="Выбор темы"></div>
+      <div class="row accent">
+        <div><h2>Цвет акцента</h2><button id="original">Вернуть цвет темы</button></div>
+        <div class="colors">
+          <div id="swatches" role="group" aria-label="Акцентный цвет"></div>
+          <div class="picker"><label title="Выбрать свой цвет"><input id="custom" type="color" aria-label="Свой цвет"></label><input id="hex" maxlength="7" spellcheck="false" aria-label="Цвет в формате HEX" placeholder="#F3F3F5"></div>
+        </div>
+      </div>
+      <label class="row"><span>По обложке<small>Цвета меняются вместе с треком. Ваш фоновый рисунок остаётся на месте.</small></span>
+        <select data-pref="coverMode" aria-label="По обложке">
+          <option value="theme">Вся тема</option><option value="accent">Только акцент</option><option value="off">Выкл.</option>
+        </select>
+      </label>
+      <label class="row" hidden><span>Акцент из фона<small>Выберите цвет вручную, чтобы отключить автоподбор.</small></span><input type="checkbox" role="switch" data-pref="autoAccent"></label>
+      <div id="wallpaperRow" class="row">
+        <div id="preview" hidden><img alt="Предпросмотр своего фона" id="photo"></div>
+        <span>Фоновый рисунок<small id="fileHint">Перетащите сюда JPG, PNG, WebP или AVIF</small>
+          <button type="button" class="wallLink" id="wallToggle" hidden>Вернуть фон темы</button>
+        </span>
+        <div class="wallButtons">
+          <input type="file" id="wallFile" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+          <button id="upload" type="button"><i data-icon="upload"></i><span>Загрузить фон</span></button>
+          <button id="removePhoto" type="button" aria-label="Удалить свой фон" title="Удалить свой фон" hidden><i data-icon="close"></i></button>
+        </div>
+        <input type="checkbox" role="switch" data-pref="backdrop" aria-label="Фоновый рисунок">
+      </div>
+      <p id="fileError" role="alert" hidden></p>
+      <label class="row" id="fitRow" hidden><span>Размер рисунка</span><select data-pref="fit">
+        <option value="cover">Заполнить экран</option><option value="contain">Вписать целиком</option>
+      </select></label>
+      <label class="row" id="strengthRow"><span>Яркость звёздного неба</span><input type="range" min="5" max="100" data-pref="strength"><output></output></label>
+      <label class="row" hidden><span>Анимация фона</span><input type="checkbox" role="switch" data-pref="skyMotion"></label>
+      <label class="row" id="photoStrengthRow" hidden><span>Яркость своего фона</span><input type="range" min="5" max="100" data-pref="photoStrength"><output></output></label>
+      <div class="row" id="snowRow">
+        <label for="snowSwitch">Снег</label>
+        <canvas id="snowPreview" aria-hidden="true"></canvas>
+        <span id="snowNote" hidden></span>
+        <label id="snowAmount" title="Плотность снега">
+          <input type="range" min="5" max="100" data-pref="snowDensity" aria-label="Плотность снега"><output></output>
+        </label>
+        <input type="checkbox" role="switch" id="snowSwitch" data-pref="snow">
+      </div>
+      <label class="row"><span>Скругление обложек</span><input type="range" min="0" max="24" data-pref="radius"><output></output></label>
+    </section>
+    <section id="colors" hidden aria-label="Цвета темы">
+      <div class="heading"><h2 id="editing"></h2><button id="clearColors">Сбросить цвета темы</button></div>
+      <small id="coverHint" hidden></small>
+      <div id="sample" class="axisSample" aria-label="Предпросмотр цветов SoundCloud">
+        <div id="sampleSky" class="sampleSky" aria-hidden="true"></div>
+        <img hidden alt="">
+        <canvas class="sampleSnow" aria-hidden="true"></canvas>
+        <div class="sampleWindow" aria-hidden="true">
+          <i data-icon="cloud"></i>SoundCloud
+          <svg width="86" height="12" viewBox="0 0 86 12" fill="none" stroke="currentColor">
+            <path d="M1 6h10M39 2h8v8h-8zM75 2l8 8m0-8-8 8"/>
+          </svg>
+        </div>
+        <div class="sampleHeader"><i data-icon="cloud"></i><b>SoundCloud</b><span>Поиск</span><em>Загрузить</em></div>
+        <div class="sampleContent"><strong>Недавно прослушано</strong><span>Все треки</span></div>
+        <div class="sampleBar">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h2v12H2zM14 2 4 8l10 6z"/></svg>
+          <span class="samplePlay"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2v12l10-6z"/></svg></span>
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M12 2h2v12h-2zM2 2l10 6-10 6z"/></svg>
+          <div class="sampleTrack"></div><span class="sampleTitle"><small>Исполнитель</small>Название трека</span>
+          <i data-icon="heart"></i>
+        </div>
+      </div>
+      <label class="row" hidden><span>Акцент из фона</span><input type="checkbox" role="switch" data-pref="autoAccent"></label>
+      <div id="colorGroups"><div></div><div></div></div>
+    </section>
+    <section id="profiles" hidden aria-label="Фоны профилей">
+      <div class="heading">
+        <h2>Фон профиля</h2>
+        <select id="bannerScope" aria-label="Для кого менять фон"><option value="*">Все профили</option></select>
+      </div>
+      <input id="bannerFile" type="file" accept="video/mp4,video/webm,image/gif,.mp4,.webm,.gif" hidden>
+      <div id="bannerStage">
+        <div id="bannerPreview" aria-hidden="true"></div>
+        <button id="bannerPick" type="button">
+          <i data-icon="upload"></i>
+          <strong>Выбрать видео или GIF</strong>
+          <span>Перетащите сюда MP4, WebM или GIF до 64 МБ</span>
+        </button>
+      </div>
+      <div id="bannerError" role="alert" hidden></div>
+      <div class="bannerPresets" role="group" aria-label="Готовые фоны">
+        <button type="button" data-banner="polar" aria-pressed="false">
+          <img alt="" src="polar.png"><span>Северное сияние<small>Видео</small></span><i data-icon="check"></i>
+        </button>
+        <button type="button" data-banner="pulse" aria-pressed="false">
+          <img alt="" src="pulse.png"><span>Пульс<small>GIF</small></span><i data-icon="check"></i>
+        </button>
+      </div>
+      <div id="bannerActions" class="row" hidden>
+        <span id="bannerFileInfo"></span>
+        <button type="button" id="bannerReplace">Заменить</button>
+        <button type="button" id="bannerRemove">Удалить</button>
+      </div>
+      <div id="bannerAdjust" hidden>
+        <label class="row"><span>Положение по вертикали</span><input id="bannerY" type="range" min="0" max="100" value="50"><output>50%</output></label>
+        <label class="row"><span>Яркость фона</span><input id="bannerLight" type="range" min="10" max="100" value="90"><output>90%</output></label>
+        <label class="row"><span>Анимация<small id="bannerMotionNote">Видео повторяется без звука.</small></span><input type="checkbox" role="switch" id="bannerMotion" checked></label>
+      </div>
+      <label class="row"><span>Фоны в профилях<small>Показывать свои фоны и кнопку «Фон профиля» на SoundCloud.</small></span><input type="checkbox" role="switch" data-pref="profileBanners"></label>
+      <p class="bannerNote" id="bannerHint"></p>
+      <p class="bannerNote">Файлы хранятся в этом браузере. Изменения видны только вам.</p>
+    </section>
+    <section id="layout" hidden>
+      <label class="row"><span>Оформление Axis<small>Отключите, чтобы вернуть исходный вид SoundCloud</small></span><input type="checkbox" role="switch" data-pref="enabled"></label>
+      <label class="row"><span>Блокировать рекламу<small>Скрывает баннеры и промозаписи. Если реклама уже играет, Axis отключает звук вкладки до конца ролика.</small></span><input type="checkbox" role="switch" data-pref="blockAds"></label>
+      <p role="alert" data-filter-error hidden>Edge не применил сетевой фильтр. Переключите блокировку ещё раз.</p>
+      <label class="row"><span>Масштаб сайта</span><input type="range" min="75" max="130" step="5" data-pref="zoom"><output></output></label>
+      <label class="row"><span>Компактный вид<small>Меньше отступов между треками и подборками</small></span><input type="checkbox" role="switch" data-pref="compact"></label>
+      <label class="row"><span>Боковая колонка<small>Инструменты артиста, рекомендации и другие блоки справа от ленты</small></span><input type="checkbox" role="switch" data-pref="sidebar"></label>
+      <label class="row"><span>Анимации</span><input type="checkbox" role="switch" data-pref="motion"></label>
+      <label class="row"><span>Кнопка Axis в SoundCloud<small>Панель также открывается клавишами Shift + X</small></span><input type="checkbox" role="switch" data-pref="launcher"></label>
+      <label class="row"><span>Расположение кнопки</span><select data-pref="side"><option value="right">Справа</option><option value="left">Слева</option></select></label>
+    </section>
+    <section id="keys" hidden>
+      <h2>Axis</h2>
+      <div class="row"><span>Панель в SoundCloud</span><kbd>Shift</kbd><kbd>X</kbd></div>
+      <div class="row"><span>Сменить тему в разделе «Оформление»</span><kbd>←</kbd><kbd>→</kbd></div>
+      <div class="row"><span>Открыть SoundCloud из настроек</span><kbd>Ctrl</kbd><kbd>Enter</kbd></div>
+      <h2>SoundCloud</h2>
+      <div class="row"><span>Все сочетания клавиш</span><kbd>H</kbd></div>
+      <div class="row"><span>Воспроизведение и пауза</span><kbd>Пробел</kbd></div>
+      <div class="row"><span>Следующий трек</span><kbd>Shift</kbd><kbd>→</kbd></div>
+      <div class="row"><span>Предыдущий трек</span><kbd>Shift</kbd><kbd>←</kbd></div>
+      <div class="row"><span>Поставить лайк</span><kbd>L</kbd></div>
+    </section>
+    <footer><span id="saved" role="status">Изменения сохраняются автоматически</span><button id="reset">Сбросить настройки</button></footer>
+  </main>
+  <dialog id="dialog">
+    <h2>Сбросить настройки?</h2>
+    <p>Вернутся Galaxy и исходные настройки всех тем. Свой фон можно будет включить заново.</p>
+    <form method="dialog"><button value="cancel" autofocus>Отмена</button><button value="yes" class="primary">Сбросить</button></form>
+  </dialog>
+  <dialog id="themeTransfer" aria-labelledby="transferTitle">
+    <h2 id="transferTitle"></h2>
+    <div id="transferPreview"></div>
+    <label class="row" id="transferChoice"><span>Что сохранить</span><select id="themeScope"></select></label>
+    <label class="row" id="transferName"><span>Имя файла</span><input id="themeFilename" type="text" maxlength="64" spellcheck="false"></label>
+    <label class="row" id="transferPhoto" hidden>
+      <span><span id="photoAction">Добавить фон в файл</span><small>Изображение увидят все, кому вы передадите файл.</small></span>
+      <input type="checkbox" role="switch" id="includePhoto">
+    </label>
+    <p id="transferNote"></p>
+    <p id="transferError" role="alert" hidden></p>
+    <form method="dialog">
+      <button value="cancel" type="button" id="cancelTransfer">Отмена</button>
+      <button class="primary" type="submit" id="confirmTransfer"></button>
+    </form>
+  </dialog>
+</body>
+</html>

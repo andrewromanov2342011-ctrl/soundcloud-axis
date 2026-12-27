@@ -1,0 +1,26 @@
+{
+  "format": "soundcloud-axis.theme",
+  "version": 1,
+  "base": "violet",
+  "palettes": {
+    "violet": {
+      "a": "#FFA780",
+      "bg": "#0B0D1D",
+      "panel": "#171A2C",
+      "control": "#2C3047",
+      "fg": "#FFF6EE",
+      "muted": "#BBBACF",
+      "line": "#35374D",
+      "track": "#45455F",
+      "glow": "#894BB3",
+      "stars": "#FFE0C3"
+    }
+  },
+  "appearance": {
+    "backdrop": true,
+    "strength": 85,
+    "skyMotion": true,
+    "radius": 12,
+    "coverMode": "off"
+  }
+}
